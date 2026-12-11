@@ -1,0 +1,28 @@
+{
+  "schema": "DEVPULSE_STATIC_BUILD_V1",
+  "site_name": "DevPulse AI-Ready PR Gate Studio",
+  "base_url": "https://allengoldon.github.io/mcp-github-action-pr-gate-studio",
+  "built_at": "2026-12-11T06:45:22Z",
+  "page_count": 8,
+  "file_count": 18,
+  "files": {
+    ".nojekyll": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "404.html": "73dfef0c750e3e8a8638244d110564bdc5cc48704fdddd1136a366b6f65bf610",
+    "_headers": "083bce74a7e85b874e023e6254fae8093817d6575c1ccdca056c1a6006c309a5",
+    "about/index.html": "bc5ca15e60451dc5672a788cf7740b7209d2fb8df4dcc528418dffc805d08d68",
+    "assets/app.js": "562a15222366f6dc3b0188901412dc0ffb07d86f29c71c0533c13e33afc2f35b",
+    "assets/icon.svg": "3a66a8e608c018db44b671d8460e65625f0989b53fd6714c5aa756f73b92ea4f",
+    "assets/pr-gate-engine.js": "94bf1d301023488d85a4386ccb191f9ae6a1a6d6b433a6381fbeafa1254429dc",
+    "assets/styles.css": "984832e96ca63fc025cf2dbb273597320b50fb6467ea3ce1c60683237a7bbd2f",
+    "contact/index.html": "595de065a0fb3f6ddffc39bff1a87fc99c1b103840e7f7942c6aa5b98d934022",
+    "index.html": "9cb461df1df6a4ed547ca1cc1962851957d0ab5f2cc61ac8aecddb2df03831cf",
+    "llms.txt": "7db7237c00439eba663a59bae159eb571f9337a60b0730c111c7afa5d4c0877d",
+    "manifest.webmanifest": "642a1da6e6b5e5436a754110f2e966dd7c9b5f748f424a542b554a0647227129",
+    "privacy/index.html": "bb94697a7f4fef40b48dfffe27af15910d097770e7f4aaa673b92891c8f4a9e2",
+    "robots.txt": "a769afdd5d29db125cc3428e4f4bb1e85bf87c047cf4e6ba22f96baff0218391",
+    "sitemap.xml": "62f0e5ea41b873b743290f4985cb58c602f8f3861c6236f3b77fd7e7d713a42f",
+    "tools/action-inputs-mcp-bridge/index.html": "4a255a3ef44ff2194e3e31cb8a7eadaf8b95ac63a23eabc6ff15454ddac770aa",
+    "tools/ci-readiness-auditor/index.html": "c535e1ad2ff50f51d266dc79cb3fd76286bfa67aa85b8daff31555d56f67a970",
+    "tools/workflow-yaml-generator/index.html": "480a5c579450bc41f7f20daa2975ce0525302a2a30d0e096bc1e1bc931122a9b"
+  }
+}

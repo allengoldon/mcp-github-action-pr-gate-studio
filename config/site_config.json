@@ -1,0 +1,307 @@
+{
+  "site": {
+    "name": "DevPulse AI-Ready PR Gate Studio",
+    "short_name": "PR Gate Studio",
+    "tagline": "100% Client-Side Zero-Upload CI Readiness Scorer (A+-F), OpenAPI & CSP/AI-Readiness Auditor, and .github/workflows/ai-ready-pr-gate.yml Generator for allengoldon/devpulse-ai-ready-pr-gate@v1",
+    "base_url": "https://allengoldon.github.io/mcp-github-action-pr-gate-studio",
+    "repo_url": "https://github.com/allengoldon/mcp-github-action-pr-gate-studio",
+    "action_repo_url": "https://github.com/allengoldon/devpulse-ai-ready-pr-gate",
+    "action_uses": "allengoldon/devpulse-ai-ready-pr-gate@v1",
+    "author": "DevPulse Labs",
+    "apify_publisher": "devpulse_labs",
+    "apify_profile_url": "https://apify.com/devpulse_labs",
+    "gumroad_store_url": "https://havsoul.gumroad.com/",
+    "csp": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; manifest-src 'self'; connect-src 'none'; base-uri 'self'; form-action 'self'"
+  },
+  "tools": [
+    {
+      "slug": "ci-readiness-auditor",
+      "tab_id": "auditor",
+      "badge": "A+ to F CI Readiness · Zero Upload",
+      "short_title": "CI Readiness Auditor",
+      "title": "AI-Ready PR Gate Auditor (OpenAPI, CSP Headers, llms.txt & Secrets)",
+      "seo_title": "AI-Ready PR Gate Auditor (A+-F) — OpenAPI Diff, CSP, llms.txt & Secrets",
+      "summary": "Paste OpenAPI 3.x / Swagger 2.0 specs, _headers / vercel.json / raw HTTP headers, llms.txt, robots.txt, or code snippets locally in browser to compute an instant A+-F CI readiness score and export PR Gate reports.",
+      "description": "Zero-upload browser-only CI readiness scorer for OpenAPI breaking-change diffs, CSP & HTTP security headers (A+-F), llms.txt & 14-bot robots.txt AI readiness, and secret/SSRF detection."
+    },
+    {
+      "slug": "workflow-yaml-generator",
+      "tab_id": "workflow",
+      "badge": "GitHub Actions · 1-Click YAML",
+      "short_title": "Workflow YAML Builder",
+      "title": "1-Click .github/workflows/ai-ready-pr-gate.yml Generator",
+      "seo_title": "GitHub Actions ai-ready-pr-gate.yml Generator (allengoldon/devpulse-ai-ready-pr-gate@v1)",
+      "summary": "Configure allengoldon/devpulse-ai-ready-pr-gate@v1 inputs (fail-on, min-headers-grade, require-ai-readiness, OpenAPI paths, exit-code) and copy or download a ready-to-commit workflow YAML + local CLI command.",
+      "description": "Interactive zero-upload generator for .github/workflows/ai-ready-pr-gate.yml using allengoldon/devpulse-ai-ready-pr-gate@v1 with preset profiles and CLI parity."
+    },
+    {
+      "slug": "action-inputs-mcp-bridge",
+      "tab_id": "bridge",
+      "badge": "Live Apify MCPs · 24/7 Cloud",
+      "short_title": "Live Apify MCP Bridge",
+      "title": "24/7 Post-Merge Apify Actors & Hosted MCP Bridge for CI/CD",
+      "seo_title": "24/7 Apify MCP Bridge for Website Tech Stack, GitHub Adoption & OpenAPI Monitoring",
+      "summary": "Pair pre-merge PR gating with continuous live Apify Cloud Actors (website-tech-stack-headers-mcp, github-repo-adoption-health-mcp, api-changelog-breaking-monitor) and generate IDE/CI MCP JSON configs.",
+      "description": "Generate copy-paste Hosted Apify MCP and uvx stdio configs for website-tech-stack-headers-mcp, github-repo-adoption-health-mcp, and DevPulse continuous monitoring actors."
+    }
+  ],
+  "monetization_ctas": [
+    {
+      "id": "devpulse-mcp-openapi-guardian-pro",
+      "badge": "LIVE #17 · $29 Solo / $59 Team",
+      "title": "DevPulse Guardian Pro (MCP + OpenAPI + Headers)",
+      "description": "Offline B2B guardian suite combining OpenAPI breaking-change guardrails, CSP/Headers A+-F remediation templates, MCP server security rules, and white-label PR audit dossiers.",
+      "url": "https://havsoul.gumroad.com/l/devpulse-mcp-openapi-guardian-pro",
+      "cta_label": "Get Guardian Pro ($29/$59) →",
+      "rel": "sponsored noopener noreferrer"
+    },
+    {
+      "id": "devpulse-all-access-bundle",
+      "badge": "LIVE #9 · $99 Solo / $149 Agency",
+      "title": "DevPulse All-Access Bundle (Save 60%+)",
+      "description": "Complete source code for OpsGuard, MCP Starter Kit, AI GEO Agency Kit & DevSecOps Evidence Pack + Unified Audit CLI & All-18 Live Apify MCP Enterprise Bridge.",
+      "url": "https://havsoul.gumroad.com/l/devpulse-all-access-bundle",
+      "cta_label": "Get All-Access ($99/$149) →",
+      "rel": "sponsored noopener noreferrer"
+    },
+    {
+      "id": "ai-finops-provider-sla-control-pack",
+      "badge": "LIVE #15 · $39 Solo / $79 Team",
+      "title": "AI FinOps & Provider SLA Control Pack",
+      "description": "LLM token-cost governance, prompt-caching ROI models, Statuspage v2 vendor SLA scoring, and deterministic CI cost gates.",
+      "url": "https://havsoul.gumroad.com/l/ai-finops-provider-sla-control-pack",
+      "cta_label": "Get AI FinOps Pack ($39/$79) →",
+      "rel": "sponsored noopener noreferrer"
+    },
+    {
+      "id": "website-tech-stack-headers-mcp",
+      "badge": "LIVE APIFY ACTOR + HOSTED MCP",
+      "title": "Website Tech Stack & Headers Radar MCP",
+      "description": "Continuous 24/7 live URL fingerprinting (124+ technologies), HTTPS security header A+-F grading, and /llms.txt + /robots.txt readiness checks via Apify Hosted MCP.",
+      "url": "https://apify.com/devpulse_labs/website-tech-stack-headers-mcp",
+      "cta_label": "Run Live Headers MCP →",
+      "rel": "sponsored noopener noreferrer"
+    }
+  ],
+  "featured_apify_actors": [
+    {
+      "id": "website-tech-stack-headers-mcp",
+      "name": "Website Tech Stack, Security Headers (A+-F) & AI Readiness MCP",
+      "badge": "LIVE APIFY · #16",
+      "tools": ["fingerprint_websites", "audit_security_headers", "check_ai_agent_readiness", "get_tech_stack_audit_brief"],
+      "summary": "Live post-merge verification of production HTTPS headers (A+-F), 124+ tech signatures, /llms.txt, and 14-bot /robots.txt policies."
+    },
+    {
+      "id": "github-repo-adoption-health-mcp",
+      "name": "GitHub, npm, PyPI & deps.dev OSS Adoption & Health Radar MCP",
+      "badge": "LIVE APIFY · #18",
+      "tools": ["analyze_oss_adoption_health", "lookup_repo_traction", "lookup_package_downloads", "get_oss_adoption_brief"],
+      "summary": "Track GitHub repo velocity, npm/PyPI adoption, and Google deps.dev OpenSSF security scorecards before merging new dependencies."
+    },
+    {
+      "id": "api-changelog-breaking-monitor",
+      "name": "API Changelog & Breaking Monitor MCP",
+      "badge": "LIVE APIFY · #1",
+      "tools": ["diff_openapi_specs", "check_api_changelogs"],
+      "summary": "Stateful 24/7 OpenAPI/Swagger AST diffing plus GitHub Releases, RSS/Atom, and HTML changelog monitoring."
+    },
+    {
+      "id": "ai-site-seo-llms-audit-mcp",
+      "name": "AI Site Readiness (llms.txt) & SEO Auditor MCP",
+      "badge": "LIVE APIFY · #4",
+      "tools": ["audit_site_readiness", "check_ai_crawler_policy", "get_audit_report_markdown"],
+      "summary": "Production crawl auditing /llms.txt, /robots.txt AI crawlers, XML sitemaps, JSON-LD, and TLS sockets."
+    },
+    {
+      "id": "domain-tls-dns-security-mcp",
+      "name": "Domain TLS/SSL, DoH DNS & Security Headers Radar MCP",
+      "badge": "LIVE APIFY · #9",
+      "tools": ["audit_domains", "generate_security_posture_brief", "list_security_checks"],
+      "summary": "Direct SNI TLS cert expiry, Cloudflare/Google DoH SPF/DMARC/CAA, and HTTPS security header scoring."
+    }
+  ],
+  "live_gumroad_products": [
+    {
+      "id": "devpulse-all-access-bundle",
+      "num": 9,
+      "name": "DevPulse B2B Ops, GEO, DevSecOps & MCP All-Access Bundle",
+      "price": "$99 Solo / $149 Agency",
+      "status": "LIVE",
+      "url": "https://havsoul.gumroad.com/l/devpulse-all-access-bundle"
+    },
+    {
+      "id": "devpulse-mcp-openapi-guardian-pro",
+      "num": 17,
+      "name": "DevPulse Guardian Pro",
+      "price": "$29 Solo / $59 Team",
+      "status": "LIVE",
+      "url": "https://havsoul.gumroad.com/l/devpulse-mcp-openapi-guardian-pro"
+    },
+    {
+      "id": "ai-finops-provider-sla-control-pack",
+      "num": 15,
+      "name": "AI Engineering FinOps & Provider SLA Control Pack",
+      "price": "$39 Solo / $79 Team",
+      "status": "LIVE",
+      "url": "https://havsoul.gumroad.com/l/ai-finops-provider-sla-control-pack"
+    },
+    {
+      "id": "n8n-b2b-compliance-automation-pack",
+      "num": 13,
+      "name": "n8n B2B Compliance & Intelligence Automation Pack",
+      "price": "$49 Solo / $99 Team",
+      "status": "LIVE",
+      "url": "https://havsoul.gumroad.com/l/n8n-b2b-compliance-automation-pack"
+    },
+    {
+      "id": "opsguard-automation-pack",
+      "num": 1,
+      "name": "OpsGuard Automation Pack (n8n & Make)",
+      "price": "$29 / $49 / $79",
+      "status": "LIVE",
+      "url": "https://havsoul.gumroad.com/l/opsguard-automation-pack"
+    },
+    {
+      "id": "local-csv-invoice-auditor-pro",
+      "num": 2,
+      "name": "Local CSV & Invoice Instant Auditor Pro",
+      "price": "$29 Pro / $79 Team",
+      "status": "LIVE",
+      "url": "https://havsoul.gumroad.com/l/local-csv-invoice-auditor-pro"
+    },
+    {
+      "id": "mcp-production-starter-kit",
+      "num": 3,
+      "name": "MCP Server & AI Agent Guardrail Production Starter Kit",
+      "price": "$29 Starter / $49 Pro",
+      "status": "LIVE",
+      "url": "https://havsoul.gumroad.com/l/mcp-production-starter-kit"
+    },
+    {
+      "id": "web-table-docs-clipper-pro",
+      "num": 4,
+      "name": "Web Table & Docs Clipper Pro",
+      "price": "$19 Personal / $49 Team",
+      "status": "LIVE",
+      "url": "https://havsoul.gumroad.com/l/web-table-docs-clipper-pro"
+    },
+    {
+      "id": "ai-geo-audit-agency-kit",
+      "num": 5,
+      "name": "AI Search GEO/SEO Agency Delivery Kit",
+      "price": "$29 Solo / $59 Agency",
+      "status": "LIVE",
+      "url": "https://havsoul.gumroad.com/l/ai-geo-audit-agency-kit"
+    },
+    {
+      "id": "devsecops-evidence-pack",
+      "num": 6,
+      "name": "DevSecOps & Vendor KYB Evidence Pack",
+      "price": "$29 Solo / $59 Team",
+      "status": "LIVE",
+      "url": "https://havsoul.gumroad.com/l/devsecops-evidence-pack"
+    },
+    {
+      "id": "ai-geo-schema-inspector-pro",
+      "num": 7,
+      "name": "AI Search (llms.txt) & Schema.org Live Page Auditor Pro",
+      "price": "$19 Personal / $49 Team",
+      "status": "LIVE",
+      "url": "https://havsoul.gumroad.com/l/ai-geo-schema-inspector-pro"
+    }
+  ],
+  "action_inputs": [
+    {"name": "target-dir", "default": ".", "description": "Repository or artifact directory to inspect."},
+    {"name": "openapi-baseline", "default": "\"\"", "description": "Path to baseline OpenAPI 3.x / Swagger 2.0 JSON spec."},
+    {"name": "openapi-current", "default": "\"\"", "description": "Path to current OpenAPI 3.x / Swagger 2.0 JSON spec."},
+    {"name": "headers-file", "default": "\"\"", "description": "Explicit path to _headers, vercel.json, or headers.txt (auto-discovered if omitted)."},
+    {"name": "min-headers-grade", "default": "B", "description": "Minimum passing security headers grade (A+, A, B, C, D, F)."},
+    {"name": "require-headers", "default": "false", "description": "Fail if no security headers config file is found (true/false)."},
+    {"name": "llms-txt", "default": "\"\"", "description": "Explicit path to llms.txt (auto-discovered if omitted)."},
+    {"name": "robots-txt", "default": "\"\"", "description": "Explicit path to robots.txt (auto-discovered if omitted)."},
+    {"name": "require-ai-readiness", "default": "false", "description": "Fail if llms.txt is missing or AI search bots are blocked (true/false)."},
+    {"name": "scan-secrets", "default": "true", "description": "Enable offline hardcoded secret & SSRF risk scan (true/false)."},
+    {"name": "fail-on", "default": "breaking,headers,secrets", "description": "none, default, strict, or comma-separated breaking,headers,secrets,ssrf,ai_readiness."},
+    {"name": "exit-code", "default": "1", "description": "Configurable non-zero exit code when the gate blocks a PR."},
+    {"name": "output-json", "default": "devpulse-pr-gate-report.json", "description": "Path to save structured JSON report."},
+    {"name": "output-markdown", "default": "devpulse-pr-gate-summary.md", "description": "Path to save Markdown summary report."},
+    {"name": "write-step-summary", "default": "true", "description": "Append Markdown summary to $GITHUB_STEP_SUMMARY."}
+  ],
+  "sister_sites": [
+    {
+      "name": "1. DevPulse Tools",
+      "url": "https://allengoldon.github.io/devpulse-tools/",
+      "summary": "E-commerce margin/VAT (EN/JA/DE), CSV/TSV/JSON/Markdown converter, local CSV auditor, Cron/Regex lab & LLM cost calculator."
+    },
+    {
+      "name": "2. ZeroUpload Micro-Tools Hub",
+      "url": "https://allengoldon.github.io/zeroupload-micro-tools/",
+      "summary": "JSON/CSV/Diff, Cron simulator, Regex extractor, HTML5 Canvas Image/EXIF compressor, PDF 1.4 builder & JWT decoder."
+    },
+    {
+      "name": "3. MarginLedger Tools",
+      "url": "https://allengoldon.github.io/marginledger-tools/",
+      "summary": "Multilingual (EN/JP/DE/ES) landed cost, import VAT/duty, CBM optimizer, Amazon FBA/Shopify net margin & break-even ROAS."
+    },
+    {
+      "name": "4. JP & DE Freelance Tax Tools",
+      "url": "https://allengoldon.github.io/jp-de-freelance-tools/",
+      "summary": "Japan Qualified Invoice T-number & Denshi Chobo utilities + German §19 UStG, MwSt, IBAN & XRechnung tools."
+    },
+    {
+      "name": "5. DevPulse Extension Privacy Hub",
+      "url": "https://allengoldon.github.io/devpulse-privacy-pages/",
+      "summary": "Zero-telemetry Chrome Web Store privacy policies for DevPulse Labs local-first browser extensions."
+    },
+    {
+      "name": "6. DevPulse GEO Tools",
+      "url": "https://allengoldon.github.io/llms-txt-geo-tools/",
+      "summary": "llms.txt generator & SPA Soft-404 checker, 14 AI crawler robots.txt builder & Schema.org JSON-LD validator."
+    },
+    {
+      "name": "7. DevPulse MCP Config Studio",
+      "url": "https://allengoldon.github.io/mcp-config-studio/",
+      "summary": "Multi-client MCP Config Generator & JSON Schema Validator for Claude Desktop, Cursor, Windsurf, VS Code & Cline."
+    },
+    {
+      "name": "8. DevPulse OpenAPI Diff Studio",
+      "url": "https://allengoldon.github.io/openapi-diff-studio/",
+      "summary": "OpenAPI 3.x / Swagger 2.0, JSON Schema & Webhook Payload breaking-change checker with BREAKING-CHANGES.md export."
+    },
+    {
+      "name": "9. DevPulse JSON Schema & Zod Studio",
+      "url": "https://allengoldon.github.io/json-schema-zod-studio/",
+      "summary": "JSON & YAML to JSON Schema Draft-2020-12, TypeScript, Zod & Pydantic v2 converter + TOON compactness estimator."
+    },
+    {
+      "name": "10. DevPulse CSP & Security Studio",
+      "url": "https://allengoldon.github.io/csp-security-headers-studio/",
+      "summary": "Interactive CSP builder, HTTP Security Header A+-F grader, RFC 9116 security.txt & 14-bot AI robots.txt studio."
+    },
+    {
+      "name": "11. DevPulse n8n Auditor Studio",
+      "url": "https://allengoldon.github.io/n8n-workflow-json-auditor-studio/",
+      "summary": "n8n node-graph linter, secret/SSRF scanner, retryOnFail + continueErrorOutput scorer (0-100) & Apify PPE estimator."
+    },
+    {
+      "name": "12. DevPulse SaaS SLA & Status Studio",
+      "url": "https://allengoldon.github.io/saas-sla-statuspage-studio/",
+      "summary": "99.0%-99.999% SLA error-budget calculator, MTTR/MTBF postmortem builder & Statuspage/Slack/PagerDuty webhook validator."
+    },
+    {
+      "name": "13. DevPulse LLM FinOps Studio",
+      "url": "https://allengoldon.github.io/llm-pricing-finops-calculator/",
+      "summary": "14-model LLM pricing comparator, Prompt Caching & Batch 50% ROI simulator, and 10K-10M RAG TCO CFO brief exporter."
+    },
+    {
+      "name": "14. DevPulse E-Invoice Studio",
+      "url": "https://allengoldon.github.io/eu-de-jp-einvoice-validator-studio/",
+      "summary": "EN/DE/JA XRechnung 3.0 & Peppol BIS 3.0 EN 16931 auditor, Leitweg-ID & USt-IdNr DE+9 validator, and JP T+13 auditor."
+    },
+    {
+      "name": "15. DevPulse MCP Client Sandbox",
+      "url": "https://allengoldon.github.io/mcp-client-sandbox-tester/",
+      "summary": "Interactive MCP JSON-RPC 2.0 request builder, Streamable HTTP curl & IDE config exporter across 18 live Apify MCPs & 23 uvx repos."
+    }
+  ]
+}

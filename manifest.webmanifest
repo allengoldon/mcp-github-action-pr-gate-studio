@@ -1,0 +1,16 @@
+{
+  "name": "DevPulse AI-Ready PR Gate Studio",
+  "short_name": "PR Gate Studio",
+  "description": "100% Client-Side Zero-Upload CI Readiness Scorer (A+-F), OpenAPI & CSP/AI-Readiness Auditor, and .github/workflows/ai-ready-pr-gate.yml Generator for allengoldon/devpulse-ai-ready-pr-gate@v1",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#0f766e",
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
