@@ -2,7 +2,7 @@
   "schema": "DEVPULSE_STATIC_BUILD_V1",
   "site_name": "DevPulse AI-Ready PR Gate Studio",
   "base_url": "https://allengoldon.github.io/mcp-github-action-pr-gate-studio",
-  "built_at": "2026-12-19T02:34:00Z",
+  "built_at": "2026-12-23T02:33:23Z",
   "page_count": 8,
   "file_count": 18,
   "files": {
@@ -12,7 +12,7 @@
     "about/index.html": "eed540b787d5ca6c83d5201ee69a1bb916363489cdd9e5027bd9bc6fa6575ca9",
     "assets/app.js": "562a15222366f6dc3b0188901412dc0ffb07d86f29c71c0533c13e33afc2f35b",
     "assets/icon.svg": "3a66a8e608c018db44b671d8460e65625f0989b53fd6714c5aa756f73b92ea4f",
-    "assets/pr-gate-engine.js": "94bf1d301023488d85a4386ccb191f9ae6a1a6d6b433a6381fbeafa1254429dc",
+    "assets/pr-gate-engine.js": "541b2a2c816d6d6609f2aae0443b256e74175cfb86ac60367a75a26d95ee7fb5",
     "assets/styles.css": "d3f3ef0cc691d4bb0ffe5b869a3bbb261ffd97a240e0937d43e5bed35c83c36c",
     "contact/index.html": "37da9da71c093594bb2881ccaf43512fc043aebc5fe1f5240e4e8b4a7d4e4627",
     "index.html": "8fbf6788aa0b24753189f6af42c357be8b9054cd7e9e68fb6005e3b1c65b620c",

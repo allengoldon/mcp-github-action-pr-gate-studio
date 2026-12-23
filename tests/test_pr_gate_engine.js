@@ -103,9 +103,13 @@
   assert(wfYaml.indexOf("uses: allengoldon/devpulse-ai-ready-pr-gate@v1") !== -1, "uses action v1");
   assert(wfYaml.indexOf('min-headers-grade: "A+"') !== -1, "strict min-headers-grade A+");
   assert(wfYaml.indexOf('fail-on: "strict"') !== -1, "strict fail-on");
+  assert(wfYaml.indexOf('scan-dockerfile: "true"') !== -1, "v0.2.0 scan-dockerfile enabled");
+  assert(wfYaml.indexOf('output-sarif: "devpulse-pr-gate.sarif"') !== -1, "v0.2.0 output-sarif configured");
+  assert(wfYaml.indexOf("uses: github/codeql-action/upload-sarif@v3") !== -1, "uploads SARIF 2.1.0 to GitHub Code Scanning");
 
   var cliCmd = Engine.buildCliCommand(Engine.WORKFLOW_PRESETS.standard);
   assert(cliCmd.indexOf("python3 -B src/gate_cli.py") !== -1, "cli invocation");
+  assert(cliCmd.indexOf("--out-sarif devpulse-pr-gate.sarif") !== -1, "cli sarif flag");
 
   var mdSummary = Engine.renderPrGateMarkdown(failAudit);
   assert(mdSummary.indexOf("# DevPulse AI-Ready PR Gate Report") !== -1, "markdown header");

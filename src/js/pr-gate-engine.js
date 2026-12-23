@@ -1766,6 +1766,7 @@
       "",
       "permissions:",
       "  contents: read",
+      "  security-events: write",
       "",
       "jobs:",
       "  ai-ready-pr-gate:",
@@ -1801,11 +1802,22 @@
     }
     lines.push("          require-ai-readiness: " + yamlQuote(c.requireAiReadiness ? "true" : "false"));
     lines.push("          scan-secrets: " + yamlQuote(c.scanSecrets !== false ? "true" : "false"));
-    lines.push("          fail-on: " + yamlQuote(c.failOn || "breaking,headers,secrets"));
+    lines.push("          scan-dockerfile: " + yamlQuote(c.scanDockerfile !== false ? "true" : "false"));
+    lines.push("          fail-on: " + yamlQuote(c.failOn || "breaking,headers,secrets,dockerfile"));
     lines.push("          exit-code: " + yamlQuote(c.exitCode || "1"));
     lines.push("          output-json: \"devpulse-pr-gate-report.json\"");
     lines.push("          output-markdown: \"devpulse-pr-gate-summary.md\"");
+    lines.push("          output-sarif: \"devpulse-pr-gate.sarif\"");
     lines.push("          write-step-summary: " + yamlQuote(c.writeStepSummary !== false ? "true" : "false"));
+
+    lines.push(
+      "",
+      "      - name: Upload SARIF 2.1.0 to GitHub Code Scanning",
+      "        if: always()",
+      "        uses: github/codeql-action/upload-sarif@v3",
+      "        with:",
+      "          sarif_file: ${{ steps.pr_gate.outputs.report-sarif }}"
+    );
 
     if (c.uploadArtifact) {
       lines.push(
@@ -1817,7 +1829,8 @@
         "          name: devpulse-pr-gate-reports",
         "          path: |",
         "            devpulse-pr-gate-report.json",
-        "            devpulse-pr-gate-summary.md"
+        "            devpulse-pr-gate-summary.md",
+        "            devpulse-pr-gate.sarif"
       );
     }
     return lines.join("\n") + "\n";
@@ -1848,10 +1861,12 @@
     parts.push("  --require-headers " + (c.requireHeaders ? "true" : "false"));
     parts.push("  --require-ai-readiness " + (c.requireAiReadiness ? "true" : "false"));
     parts.push("  --scan-secrets " + (c.scanSecrets !== false ? "true" : "false"));
-    parts.push("  --fail-on " + (c.failOn || "breaking,headers,secrets"));
+    parts.push("  --scan-dockerfile " + (c.scanDockerfile !== false ? "true" : "false"));
+    parts.push("  --fail-on " + (c.failOn || "breaking,headers,secrets,dockerfile"));
     parts.push("  --exit-code " + (c.exitCode || "1"));
     parts.push("  --out-json devpulse-pr-gate-report.json");
     parts.push("  --out-md devpulse-pr-gate-summary.md");
+    parts.push("  --out-sarif devpulse-pr-gate.sarif");
     return parts.join(" \\\n");
   }
 
