@@ -56,7 +56,7 @@ class TestAiReadyPrGateStudio(unittest.TestCase):
     def test_js_engine_in_jsc(self) -> None:
         proc = _run_js(["src/js/pr-gate-engine.js", "tests/test_pr_gate_engine.js"])
         self.assertEqual(proc.returncode, 0, msg=f"JS tests failed:\nSTDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}")
-        self.assertIn("ALL_PR_GATE_JS_TESTS_PASSED=5", proc.stdout)
+        self.assertIn("ALL_PR_GATE_JS_TESTS_PASSED=6", proc.stdout)
 
     def test_app_js_syntax_and_zero_network_or_unsafe_dom(self) -> None:
         app_src = (PROJECT_ROOT / "src" / "js" / "app.js").read_text(encoding="utf-8")
@@ -233,7 +233,7 @@ class TestAiReadyPrGateStudio(unittest.TestCase):
         # Verify built assets/pr-gate-engine.js passes all jsc unit tests identically
         proc = _run_js(["assets/pr-gate-engine.js", "tests/test_pr_gate_engine.js"])
         self.assertEqual(proc.returncode, 0, msg=f"Built JS tests failed: {proc.stderr}")
-        self.assertIn("ALL_PR_GATE_JS_TESTS_PASSED=5", proc.stdout)
+        self.assertIn("ALL_PR_GATE_JS_TESTS_PASSED=6", proc.stdout)
 
 
 if __name__ == "__main__":

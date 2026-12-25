@@ -132,10 +132,12 @@
       robotsTxt: initialAudit.robotsTxt,
       hasLlmsFull: initialAudit.hasLlmsFull,
       codeSnippet: initialAudit.codeSnippet,
+      dockerfileText: initialAudit.dockerfileText || "",
       minHeadersGrade: initialAudit.minHeadersGrade,
       requireHeaders: false,
       requireAiReadiness: false,
       scanSecrets: true,
+      scanDockerfile: true,
       failOn: initialAudit.failOn
     },
     workflow: {
@@ -150,6 +152,7 @@
       robotsTxt: initialWf.robotsTxt,
       requireAiReadiness: initialWf.requireAiReadiness,
       scanSecrets: initialWf.scanSecrets,
+      scanDockerfile: true,
       failOn: initialWf.failOn,
       exitCode: initialWf.exitCode,
       writeStepSummary: initialWf.writeStepSummary,
@@ -203,8 +206,8 @@
     var card = el("div", "card");
     var topBar = el("div", "toolbar-row");
     var titleWrap = el("div");
-    titleWrap.appendChild(el("h2", "pane-title", "1. Local CI Readiness Auditor (OpenAPI + CSP Headers + llms.txt + Secrets)"));
-    titleWrap.appendChild(el("div", "muted-small", "Evaluates your specs, headers, AI crawler policy, and code locally — zero network calls."));
+    titleWrap.appendChild(el("h2", "pane-title", "1. Local CI Readiness Auditor (OpenAPI + CSP Headers + Dockerfile + llms.txt + SARIF 2.1.0)"));
+    titleWrap.appendChild(el("div", "muted-small", "Evaluates your specs, headers, Dockerfile supply chain, AI crawler policy, and code locally — zero network calls."));
     topBar.appendChild(titleWrap);
 
     var presetGroup = el("div", "btn-group");
@@ -220,6 +223,7 @@
         state.audit.robotsTxt = preset.robotsTxt;
         state.audit.hasLlmsFull = preset.hasLlmsFull;
         state.audit.codeSnippet = preset.codeSnippet;
+        state.audit.dockerfileText = preset.dockerfileText || "";
         state.audit.minHeadersGrade = preset.minHeadersGrade;
         state.audit.failOn = preset.failOn;
         renderAuditorPanel(container);
@@ -235,6 +239,7 @@
       state.audit.llmsTxt = "";
       state.audit.robotsTxt = "";
       state.audit.codeSnippet = "";
+      state.audit.dockerfileText = "";
       renderAuditorPanel(container);
     });
     presetGroup.appendChild(clearBtn);
@@ -251,8 +256,9 @@
       { value: "F", label: "F (Any)" }
     ], state.audit.minHeadersGrade);
     var failOnSel = makeSelect("auditFailOn", [
-      { value: "breaking,headers,secrets", label: "Default (breaking,headers,secrets)" },
-      { value: "strict", label: "Strict (All 5 Pillars)" },
+      { value: "breaking,headers,secrets,dockerfile", label: "Default v0.2.0 (breaking,headers,secrets,dockerfile)" },
+      { value: "breaking,headers,secrets", label: "Classic (breaking,headers,secrets)" },
+      { value: "strict", label: "Strict (All 6 Pillars)" },
       { value: "none", label: "Advisory Only (none)" }
     ], state.audit.failOn);
     policyGrid.appendChild(makeField("min-headers-grade", minGradeSel));
@@ -278,6 +284,7 @@
     addToggle("chkReqHeaders", "require-headers", state.audit.requireHeaders, function (v) { state.audit.requireHeaders = v; });
     addToggle("chkReqAi", "require-ai-readiness", state.audit.requireAiReadiness, function (v) { state.audit.requireAiReadiness = v; });
     addToggle("chkScanSecrets", "scan-secrets", state.audit.scanSecrets, function (v) { state.audit.scanSecrets = v; });
+    addToggle("chkScanDockerfile", "scan-dockerfile (6 rules)", state.audit.scanDockerfile, function (v) { state.audit.scanDockerfile = v; });
     card.appendChild(optsBar);
 
     var inputsGrid = el("div", "workbench-grid");
@@ -306,6 +313,7 @@
     addTextareaPane("auditCodeSnippet", "Code / Config Diff Snippet (Secret & SSRF Scan)", state.audit.codeSnippet, "compact", function (v) { state.audit.codeSnippet = v; });
     addTextareaPane("auditLlmsTxt", "llms.txt Manifest", state.audit.llmsTxt, "compact", function (v) { state.audit.llmsTxt = v; });
     addTextareaPane("auditRobotsTxt", "robots.txt (14 AI Crawlers & Sitemap)", state.audit.robotsTxt, "compact", function (v) { state.audit.robotsTxt = v; });
+    addTextareaPane("auditDockerfile", "Dockerfile Supply-Chain Hygiene (6 Rules · :latest, root USER, curl|sh, ENV secrets)", state.audit.dockerfileText, "compact", function (v) { state.audit.dockerfileText = v; });
 
     card.appendChild(inputsGrid);
     container.appendChild(card);
@@ -327,6 +335,7 @@
       clearNode(resultsMount);
       var report = Engine.runFullPrGateAudit(state.audit);
       var mdReport = Engine.renderPrGateMarkdown(report);
+      var sarifReport = Engine.renderPrGateSarif(report);
       var jsonReport = JSON.stringify(report, null, 2);
 
       var resCard = el("div", "card");
@@ -336,6 +345,12 @@
       var copyMdBtn = el("button", "btn btn-sm btn-primary", "Copy Summary Markdown");
       copyMdBtn.type = "button";
       copyMdBtn.addEventListener("click", function () { copyText(mdReport, "PR Gate Markdown Summary"); });
+      var copySarifBtn = el("button", "btn btn-sm", "Copy SARIF 2.1.0");
+      copySarifBtn.type = "button";
+      copySarifBtn.addEventListener("click", function () { copyText(sarifReport, "OASIS SARIF 2.1.0 Report"); });
+      var dlSarifBtn = el("button", "btn btn-sm", "Download .sarif");
+      dlSarifBtn.type = "button";
+      dlSarifBtn.addEventListener("click", function () { downloadFile("devpulse-pr-gate.sarif", sarifReport, "application/sarif+json;charset=utf-8"); });
       var dlMdBtn = el("button", "btn btn-sm", "Download .md");
       dlMdBtn.type = "button";
       dlMdBtn.addEventListener("click", function () { downloadFile("devpulse-pr-gate-summary.md", mdReport, "text/markdown;charset=utf-8"); });
@@ -349,10 +364,13 @@
         state.workflow.requireHeaders = state.audit.requireHeaders;
         state.workflow.requireAiReadiness = state.audit.requireAiReadiness;
         state.workflow.scanSecrets = state.audit.scanSecrets;
+        state.workflow.scanDockerfile = state.audit.scanDockerfile;
         state.workflow.failOn = state.audit.failOn;
         activateTab("workflow");
       });
       exportBtns.appendChild(copyMdBtn);
+      exportBtns.appendChild(copySarifBtn);
+      exportBtns.appendChild(dlSarifBtn);
       exportBtns.appendChild(dlMdBtn);
       exportBtns.appendChild(dlJsonBtn);
       exportBtns.appendChild(toWfBtn);
@@ -372,6 +390,7 @@
       kpiRow.appendChild(makeKpiBox("Headers / CSP Grade", report.checks.headers.grade, report.checks.headers.score !== null ? report.checks.headers.score + "/100" : report.checks.headers.status, report.checks.headers.status === "FAIL" ? "kpi-danger" : "kpi-accent"));
       kpiRow.appendChild(makeKpiBox("AI Readiness", report.checks.ai_readiness.score + "/100", report.checks.ai_readiness.status, report.checks.ai_readiness.score >= 70 ? "kpi-success" : "kpi-warn"));
       kpiRow.appendChild(makeKpiBox("Secret & SSRF", String(report.checks.security.findingsCount), report.checks.security.status, report.checks.security.findingsCount > 0 ? "kpi-danger" : "kpi-success"));
+      kpiRow.appendChild(makeKpiBox("Dockerfile", String(report.checks.dockerfile.findingsCount), report.checks.dockerfile.status, report.checks.dockerfile.findingsCount > 0 ? "kpi-danger" : "kpi-success"));
       resCard.appendChild(kpiRow);
 
       if (report.findings.length > 0) {

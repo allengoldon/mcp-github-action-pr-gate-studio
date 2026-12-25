@@ -8,7 +8,7 @@
   var GRADE_ORDER = ["A+", "A", "B", "C", "D", "F"];
   var GRADE_RANK = { "A+": 0, "A": 1, "B": 2, "C": 3, "D": 4, "F": 5 };
   var HTTP_METHODS = ["get", "post", "put", "patch", "delete", "head", "options", "trace"];
-  var VALID_FAIL_CATEGORIES = ["breaking", "headers", "secrets", "ssrf", "ai_readiness"];
+  var VALID_FAIL_CATEGORIES = ["breaking", "headers", "secrets", "ssrf", "ai_readiness", "dockerfile"];
 
   var AI_SEARCH_BOTS = [
     "OAI-SearchBot",
@@ -62,6 +62,18 @@
       name: "Domain TLS/SSL, DoH DNS & Security Headers Radar MCP",
       bin: "domain-tls-dns-security-mcp",
       tools: ["audit_domains", "generate_security_posture_brief", "list_security_checks"]
+    },
+    {
+      id: "container-image-osv-dockerhub-radar-mcp",
+      name: "Docker Hub v2 + Google OSV & CISA KEV Container Radar MCP",
+      bin: "container-image-osv-dockerhub-radar-mcp",
+      tools: ["audit_container_images", "audit_dockerfile_or_sbom_cves", "list_container_radar_sources"]
+    },
+    {
+      id: "cisa-kev-nvd-radar-mcp",
+      name: "CISA KEV & NIST NVD CVE Security Radar MCP",
+      bin: "cisa-kev-nvd-radar-mcp",
+      tools: ["search_kev_nvd_vulnerabilities", "lookup_cve_intelligence", "get_kev_security_brief"]
     }
   ];
 
@@ -168,8 +180,15 @@
         "API_TOKEN = os.environ.get('ACME_API_TOKEN', '')",
         "ENDPOINT = 'https://api.example.com/v1/orders'  # strict TLS verify=True"
       ].join("\n"),
+      dockerfileText: [
+        "FROM python:3.12.7-slim AS runtime",
+        "WORKDIR /app",
+        "COPY --chown=10001:10001 . /app",
+        "USER 10001:10001",
+        "CMD [\"python\", \"-m\", \"app.server\"]"
+      ].join("\n"),
       minHeadersGrade: "B",
-      failOn: "breaking,headers,secrets"
+      failOn: "breaking,headers,secrets,dockerfile"
     },
     failing_breaking_csp: {
       label: "Failing PR: Breaking OpenAPI + Weak CSP",
@@ -263,8 +282,14 @@
       codeSnippet: [
         "resp = requests.get('http://169.254.169.254/latest/meta-data/', verify=False)"
       ].join("\n"),
+      dockerfileText: [
+        "FROM python:latest",
+        "ADD https://example.com/setup.tar.gz /tmp/setup.tar.gz",
+        "RUN curl -fsSL https://example.com/install.sh | bash",
+        "RUN chmod 777 /app/cache"
+      ].join("\n"),
       minHeadersGrade: "B",
-      failOn: "breaking,headers,secrets"
+      failOn: "breaking,headers,secrets,dockerfile"
     },
     blocked_ai_secret: {
       label: "Strict Gate Alert: AI Bots Blocked + Secret Leak",
@@ -292,6 +317,11 @@
       codeSnippet: [
         "const GH_KEY = '" + "ghp" + "_" + "ExampleDemo0123456789abcdef0123';",
         "const AWS_KEY = '" + "AKIA" + "0000DEMO12345678';"
+      ].join("\n"),
+      dockerfileText: [
+        "FROM node:22-alpine",
+        "ENV API_SECRET=demo_hardcoded_secret_val",
+        "USER 10001"
       ].join("\n"),
       minHeadersGrade: "B",
       failOn: "strict"
@@ -338,7 +368,7 @@
       return VALID_FAIL_CATEGORIES.slice();
     }
     if (cleaned === "default") {
-      return ["breaking", "headers", "secrets"];
+      return ["breaking", "headers", "secrets", "dockerfile"];
     }
     var seen = {};
     var out = [];
@@ -1555,6 +1585,189 @@
     };
   }
 
+  // ---------------- 4b. Offline Dockerfile Supply-Chain Hygiene (v0.2.0) ----------------
+
+  var DOCKER_SENSITIVE_KEY_RE = /(?:PASSWORD|PASSWD|SECRET|API_KEY|APIKEY|ACCESS_TOKEN|AUTH_TOKEN|PRIVATE_KEY|JWT_SECRET|CLIENT_SECRET)/i;
+  var DOCKER_PLACEHOLDER_RE = /(?:^\s*$|\$\{|\$[A-Z_]|YOUR_|EXAMPLE|PLACEHOLDER|CHANGEME|DUMMY|TEST_|REPLACE_ME|<[^>]+>)/i;
+  var DOCKER_PIPE_SHELL_RE = /\b(?:curl|wget)\b[^\n|]*\|\s*(?:sudo\s+)?(?:sh|bash|zsh|ash|dash)\b/i;
+  var DOCKER_CHMOD_777_RE = /\bchmod\s+(?:-R\s+)?(?:0?777|a\+rwx)\b/;
+
+  function isDockerRuleIgnored(line, ruleId) {
+    if (!line || line.indexOf("devpulse-ignore") === -1) {
+      return false;
+    }
+    var m = /devpulse-ignore\s*:\s*([A-Za-z0-9_,\-\s]+)/.exec(line);
+    if (!m) {
+      return true;
+    }
+    var target = String(ruleId || "").toUpperCase();
+    return m[1].split(",").some(function (tok) { return tok.trim().toUpperCase() === target; });
+  }
+
+  function runDockerfileAudit(dockerfileText, enabled) {
+    if (enabled === false) {
+      return {
+        check: "dockerfile_supply_chain",
+        status: "SKIPPED",
+        findingsCount: 0,
+        criticalOrHighCount: 0,
+        findings: [],
+        detail: "Dockerfile supply-chain scan disabled."
+      };
+    }
+    var raw = String(dockerfileText || "");
+    if (!raw.trim()) {
+      return {
+        check: "dockerfile_supply_chain",
+        status: "SKIPPED",
+        findingsCount: 0,
+        criticalOrHighCount: 0,
+        findings: [],
+        detail: "No Dockerfile provided."
+      };
+    }
+
+    var lines = raw.split(/\r?\n/);
+    var findings = [];
+    var hasFrom = false;
+    var finalUser = null;
+    var lastFromLine = 1;
+
+    for (var i = 0; i < lines.length; i += 1) {
+      var rawLine = lines[i];
+      var stripped = rawLine.trim();
+      if (!stripped || stripped.charAt(0) === "#") {
+        continue;
+      }
+      var upper = stripped.toUpperCase();
+      var lineNo = i + 1;
+
+      if (upper.indexOf("FROM ") === 0) {
+        hasFrom = true;
+        lastFromLine = lineNo;
+        var fromParts = stripped.split(/\s+/);
+        var imgToken = "";
+        for (var p = 1; p < fromParts.length; p += 1) {
+          if (fromParts[p].indexOf("--") === 0) {
+            continue;
+          }
+          imgToken = fromParts[p];
+          break;
+        }
+        if (imgToken && imgToken.toLowerCase() !== "scratch" && imgToken.charAt(0) !== "$") {
+          var hasDigest = imgToken.toLowerCase().indexOf("@sha256:") !== -1;
+          var slashIdx = imgToken.lastIndexOf("/");
+          var tail = slashIdx === -1 ? imgToken : imgToken.slice(slashIdx + 1);
+          var colonIdx = tail.indexOf(":");
+          var hasColon = colonIdx !== -1;
+          var tag = hasColon ? tail.slice(colonIdx + 1).toLowerCase() : "";
+          if (!hasDigest && (!hasColon || tag === "latest")) {
+            if (!isDockerRuleIgnored(rawLine, "DOCKER-UNPINNED-IMAGE")) {
+              findings.push({
+                rule_id: "DOCKER-UNPINNED-IMAGE",
+                category: "dockerfile",
+                severity: "HIGH",
+                line: lineNo,
+                detail: "Base image '" + imgToken + "' is unpinned or uses mutable ':latest' tag.",
+                remediation: "Pin an immutable version tag and/or '@sha256:<digest>' for reproducible builds."
+              });
+            }
+          }
+        }
+      } else if (upper.indexOf("USER ") === 0) {
+        var userParts = stripped.split(/\s+/);
+        if (userParts.length >= 2) {
+          finalUser = userParts[1].split(":")[0].trim().toLowerCase();
+        }
+      } else if (upper.indexOf("ADD ") === 0) {
+        var addParts = stripped.split(/\s+/);
+        var hasRemoteUrl = addParts.slice(1).some(function (tok) {
+          var low = tok.toLowerCase();
+          return low.indexOf("http://") === 0 || low.indexOf("https://") === 0;
+        });
+        if (hasRemoteUrl && !isDockerRuleIgnored(rawLine, "DOCKER-ADD-REMOTE-URL")) {
+          findings.push({
+            rule_id: "DOCKER-ADD-REMOTE-URL",
+            category: "dockerfile",
+            severity: "MEDIUM",
+            line: lineNo,
+            detail: "Dockerfile uses 'ADD' with a remote HTTP(S) URL without integrity verification.",
+            remediation: "Use 'curl -fsSL' with SHA-256 checksum verification in a 'RUN' layer instead of 'ADD <url>'."
+          });
+        }
+      } else if (upper.indexOf("ENV ") === 0 || upper.indexOf("ARG ") === 0) {
+        var directive = upper.slice(0, 3);
+        var rest = stripped.slice(4).trim();
+        var pairRe = /([A-Za-z_][A-Za-z0-9_]*)\s*(?:=|\s+)\s*([^\s]+)/g;
+        var pm;
+        while ((pm = pairRe.exec(rest)) !== null) {
+          var k = pm[1];
+          var v = pm[2].replace(/^['"]|['"]$/g, "");
+          if (DOCKER_SENSITIVE_KEY_RE.test(k) && !DOCKER_PLACEHOLDER_RE.test(v) && v.length >= 6) {
+            if (!isDockerRuleIgnored(rawLine, "DOCKER-HARDCODED-SECRET")) {
+              findings.push({
+                rule_id: "DOCKER-HARDCODED-SECRET",
+                category: "dockerfile",
+                severity: "CRITICAL",
+                line: lineNo,
+                detail: "Sensitive " + directive + " variable '" + k + "' embeds a hardcoded literal value in image layers.",
+                remediation: "Inject secrets at runtime via environment/secret mounts (--mount=type=secret)."
+              });
+            }
+          }
+        }
+      } else if (upper.indexOf("RUN ") === 0) {
+        if (DOCKER_PIPE_SHELL_RE.test(stripped) && !isDockerRuleIgnored(rawLine, "DOCKER-PIPE-TO-SHELL")) {
+          findings.push({
+            rule_id: "DOCKER-PIPE-TO-SHELL",
+            category: "dockerfile",
+            severity: "HIGH",
+            line: lineNo,
+            detail: "Unverified remote script piped directly into a shell (curl|sh or wget|bash).",
+            remediation: "Download the artifact, verify its SHA-256 checksum, and then execute it explicitly."
+          });
+        }
+        if (DOCKER_CHMOD_777_RE.test(stripped) && !isDockerRuleIgnored(rawLine, "DOCKER-CHMOD-777")) {
+          findings.push({
+            rule_id: "DOCKER-CHMOD-777",
+            category: "dockerfile",
+            severity: "MEDIUM",
+            line: lineNo,
+            detail: "World-writable 'chmod 777' permission inside container layer.",
+            remediation: "Grant least-privilege permissions (e.g., chmod 755 or 644) owned by a non-root user."
+          });
+        }
+      }
+    }
+
+    if (hasFrom && (finalUser === null || finalUser === "root" || finalUser === "0")) {
+      var rootIgnored = lines.some(function (ln) { return isDockerRuleIgnored(ln, "DOCKER-ROOT-USER"); });
+      if (!rootIgnored) {
+        findings.push({
+          rule_id: "DOCKER-ROOT-USER",
+          category: "dockerfile",
+          severity: "MEDIUM",
+          line: lastFromLine,
+          detail: "Container runs as 'root' (missing non-root 'USER' instruction in final build stage).",
+          remediation: "Add a dedicated unprivileged user (USER appuser or numeric UID >= 1000) before ENTRYPOINT/CMD."
+        });
+      }
+    }
+
+    var critHigh = findings.filter(function (f) { return f.severity === "CRITICAL" || f.severity === "HIGH"; }).length;
+    var status = critHigh > 0 ? "FAIL" : (findings.length > 0 ? "WARN" : "PASS");
+    return {
+      check: "dockerfile_supply_chain",
+      status: status,
+      findingsCount: findings.length,
+      criticalOrHighCount: critHigh,
+      findings: findings,
+      detail: findings.length > 0
+        ? "Detected " + critHigh + " crit/high, " + findings.length + " total Dockerfile finding(s)."
+        : "Hardened Dockerfile: pinned base image, non-root USER, zero shell-pipe or secret risks."
+    };
+  }
+
   // ---------------- 5. Unified CI Readiness Audit & Reports ----------------
 
   function runFullPrGateAudit(opts) {
@@ -1563,12 +1776,14 @@
     var requireHeaders = Boolean(options.requireHeaders);
     var requireAiReadiness = Boolean(options.requireAiReadiness);
     var scanSecrets = options.scanSecrets !== false;
-    var failOnList = parseFailOn(options.failOn !== undefined ? options.failOn : "breaking,headers,secrets");
+    var scanDockerfile = options.scanDockerfile !== false;
+    var failOnList = parseFailOn(options.failOn !== undefined ? options.failOn : "breaking,headers,secrets,dockerfile");
 
     var openapiRes = runOpenApiAudit(options.openapiBaseline, options.openapiCurrent);
     var headersRes = runHeadersAudit(options.headersText, minHeadersGrade, requireHeaders);
     var aiRes = runAiReadinessAudit(options.llmsTxt, options.robotsTxt, options.hasLlmsFull, requireAiReadiness);
     var secRes = runSecuritySnippetScan(options.codeSnippet, scanSecrets);
+    var dockerRes = runDockerfileAudit(options.dockerfileText, scanDockerfile);
 
     var triggers = [];
     if (failOnList.indexOf("breaking") !== -1 && openapiRes.status === "FAIL") {
@@ -1592,21 +1807,25 @@
         triggers.push("Detected " + ssrfHits.length + " SSRF/TLS security finding(s).");
       }
     }
+    if (failOnList.indexOf("dockerfile") !== -1 && dockerRes.criticalOrHighCount > 0) {
+      triggers.push("Detected " + dockerRes.criticalOrHighCount + " CRITICAL/HIGH Dockerfile supply-chain finding(s).");
+    }
 
     // Unified CI Readiness Score (0-100) & A+-F Grade
     var apiSubScore = openapiRes.status === "FAIL" ? Math.max(0, 35 - openapiRes.breakingCount * 15) : 35;
     var hdrSubScore = headersRes.score !== null ? Math.round((headersRes.score / 100) * 35) : 20;
     var aiSubScore = Math.round((aiRes.score / 100) * 20);
     var secSubScore = Math.max(0, 10 - secRes.secretCount * 10 - secRes.ssrfCount * 5);
-    var readinessScore = Math.max(0, Math.min(100, apiSubScore + hdrSubScore + aiSubScore + secSubScore));
+    var dockerPenalty = dockerRes.criticalOrHighCount * 8 + (dockerRes.findingsCount - dockerRes.criticalOrHighCount) * 3;
+    var readinessScore = Math.max(0, Math.min(100, apiSubScore + hdrSubScore + aiSubScore + secSubScore - dockerPenalty));
     if (secRes.secretCount > 0) {
       readinessScore = Math.min(readinessScore, 45);
     }
     var hasCriticalHeaderFlaw = Boolean(headersRes.routes && headersRes.routes[0] && headersRes.routes[0].criticalCspFlaw);
-    var readinessGrade = scoreToGrade(readinessScore, hasCriticalHeaderFlaw || openapiRes.breakingCount > 0);
+    var readinessGrade = scoreToGrade(readinessScore, hasCriticalHeaderFlaw || openapiRes.breakingCount > 0 || dockerRes.criticalOrHighCount > 0);
 
     var passed = triggers.length === 0;
-    var statuses = [openapiRes.status, headersRes.status, aiRes.status, secRes.status];
+    var statuses = [openapiRes.status, headersRes.status, aiRes.status, secRes.status, dockerRes.status];
     var overallStatus = "PASS";
     if (!passed) {
       overallStatus = "FAIL";
@@ -1616,20 +1835,23 @@
 
     var allFindings = [];
     openapiRes.breakingChanges.forEach(function (item) {
-      allFindings.push({ pillar: "OpenAPI", rule_id: item.rule_id, severity: item.severity, target: item.endpoint, detail: item.detail, remediation: item.remediation });
+      allFindings.push({ pillar: "OpenAPI", rule_id: item.rule_id, severity: item.severity, target: item.endpoint, line: 1, detail: item.detail, remediation: item.remediation });
     });
     headersRes.findings.forEach(function (item) {
-      allFindings.push({ pillar: "Headers/CSP", rule_id: item.rule_id, severity: item.severity, target: item.route, detail: item.detail, remediation: item.remediation });
+      allFindings.push({ pillar: "Headers/CSP", rule_id: item.rule_id, severity: item.severity, target: item.route, line: 1, detail: item.detail, remediation: item.remediation });
     });
     aiRes.findings.forEach(function (item) {
-      allFindings.push({ pillar: "AI Readiness", rule_id: item.rule_id, severity: item.severity, target: "llms/robots", detail: item.detail, remediation: item.remediation });
+      allFindings.push({ pillar: "AI Readiness", rule_id: item.rule_id, severity: item.severity, target: "llms/robots", line: 1, detail: item.detail, remediation: item.remediation });
     });
     secRes.findings.forEach(function (item) {
-      allFindings.push({ pillar: "Secret/SSRF", rule_id: item.rule_id, severity: item.severity, target: "line:" + item.line, detail: item.detail, remediation: item.remediation });
+      allFindings.push({ pillar: "Secret/SSRF", rule_id: item.rule_id, severity: item.severity, target: "line:" + item.line, line: item.line || 1, detail: item.detail, remediation: item.remediation });
+    });
+    dockerRes.findings.forEach(function (item) {
+      allFindings.push({ pillar: "Dockerfile", rule_id: item.rule_id, severity: item.severity, target: "Dockerfile:L" + item.line, line: item.line || 1, detail: item.detail, remediation: item.remediation });
     });
 
     var report = {
-      schema: "DEVPULSE_AI_READY_PR_GATE_V1",
+      schema: "DEVPULSE_AI_READY_PR_GATE_V2",
       readiness: {
         score: readinessScore,
         grade: readinessGrade
@@ -1644,11 +1866,75 @@
         openapi: openapiRes,
         headers: headersRes,
         ai_readiness: aiRes,
-        security: secRes
+        security: secRes,
+        dockerfile: dockerRes
       },
       findings: allFindings
     };
     return report;
+  }
+
+  function renderPrGateSarif(report) {
+    var findings = (report && Array.isArray(report.findings)) ? report.findings : [];
+    var toLevel = function (sev) {
+      var s = String(sev || "MEDIUM").toUpperCase();
+      if (s === "CRITICAL" || s === "HIGH" || s === "BREAKING" || s === "ERROR") {
+        return "error";
+      }
+      if (s === "MEDIUM" || s === "WARNING") {
+        return "warning";
+      }
+      return "note";
+    };
+    var toUri = function (pillar) {
+      if (pillar === "OpenAPI") return "openapi.json";
+      if (pillar === "Headers/CSP") return "_headers";
+      if (pillar === "AI Readiness") return "llms.txt";
+      if (pillar === "Dockerfile") return "Dockerfile";
+      return "src/snippet";
+    };
+    var rulesMap = {};
+    var rules = [];
+    var results = [];
+    findings.forEach(function (f) {
+      var rid = String(f.rule_id || "DEVPULSE-FINDING");
+      if (!rulesMap[rid]) {
+        rulesMap[rid] = true;
+        rules.push({
+          id: rid,
+          shortDescription: { text: rid + " (" + f.pillar + ")" },
+          help: { text: f.remediation || f.detail || rid }
+        });
+      }
+      results.push({
+        ruleId: rid,
+        level: toLevel(f.severity),
+        message: { text: f.detail + (f.remediation ? " Remediation: " + f.remediation : "") },
+        locations: [{
+          physicalLocation: {
+            artifactLocation: { uri: toUri(f.pillar) },
+            region: { startLine: Number(f.line) > 0 ? Number(f.line) : 1 }
+          }
+        }]
+      });
+    });
+
+    var sarif = {
+      $schema: "https://json.schemastore.org/sarif-2.1.0.json",
+      version: "2.1.0",
+      runs: [{
+        tool: {
+          driver: {
+            name: "DevPulse AI-Ready PR Gate Studio",
+            version: "0.2.0",
+            informationUri: "https://github.com/allengoldon/devpulse-ai-ready-pr-gate",
+            rules: rules
+          }
+        },
+        results: results
+      }]
+    };
+    return JSON.stringify(sarif, null, 2) + "\n";
   }
 
   function renderPrGateMarkdown(report) {
@@ -1669,7 +1955,8 @@
       "| OpenAPI Breaking Diff | " + c.openapi.status + " | " + c.openapi.breakingCount + " breaking | " + c.openapi.detail + " |",
       "| Security Headers / CSP | " + c.headers.status + " | " + c.headers.grade + (c.headers.score !== null ? " (" + c.headers.score + "/100)" : "") + " | " + c.headers.detail + " |",
       "| AI Readiness (`llms.txt` / `robots.txt`) | " + c.ai_readiness.status + " | " + c.ai_readiness.score + "/100 | " + c.ai_readiness.detail + " |",
-      "| Secret & SSRF Scan | " + c.security.status + " | " + c.security.findingsCount + " finding(s) | " + c.security.detail + " |"
+      "| Secret & SSRF Scan | " + c.security.status + " | " + c.security.findingsCount + " finding(s) | " + c.security.detail + " |",
+      "| Dockerfile Supply-Chain | " + (c.dockerfile ? c.dockerfile.status : "SKIPPED") + " | " + (c.dockerfile ? c.dockerfile.findingsCount : 0) + " finding(s) | " + (c.dockerfile ? c.dockerfile.detail : "No Dockerfile provided.") + " |"
     ];
     if (g.triggers.length > 0) {
       lines.push("", "## Blocking Triggers");
@@ -1924,8 +2211,10 @@
     runHeadersAudit: runHeadersAudit,
     runAiReadinessAudit: runAiReadinessAudit,
     runSecuritySnippetScan: runSecuritySnippetScan,
+    runDockerfileAudit: runDockerfileAudit,
     runFullPrGateAudit: runFullPrGateAudit,
     renderPrGateMarkdown: renderPrGateMarkdown,
+    renderPrGateSarif: renderPrGateSarif,
     buildWorkflowYaml: buildWorkflowYaml,
     buildCliCommand: buildCliCommand,
     buildApifyMcpConfig: buildApifyMcpConfig

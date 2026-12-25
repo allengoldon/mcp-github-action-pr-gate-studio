@@ -119,5 +119,31 @@
   assert(Boolean(mcpBridge.servers && mcpBridge.servers["devpulse-pr-gate-apify"]), "vscode servers bridge key");
   assert(mcpBridge.servers["devpulse-pr-gate-apify"].args[3].indexOf("devpulse_labs/website-tech-stack-headers-mcp") !== -1, "includes website-tech-stack-headers-mcp");
 
-  print("ALL_PR_GATE_JS_TESTS_PASSED=5");
+  // 6. Dockerfile Supply-Chain 6-rule audit + # devpulse-ignore + OASIS SARIF 2.1.0 export
+  assertEqual(passAudit.checks.dockerfile.status, "PASS", "hardened Dockerfile passes");
+  assertEqual(passAudit.checks.dockerfile.findingsCount, 0, "hardened Dockerfile has 0 findings");
+
+  assertEqual(failAudit.checks.dockerfile.status, "FAIL", "risky Dockerfile fails");
+  var dockerRules = failAudit.checks.dockerfile.findings.map(function (f) { return f.rule_id; });
+  assert(dockerRules.indexOf("DOCKER-UNPINNED-IMAGE") !== -1, "detects DOCKER-UNPINNED-IMAGE");
+  assert(dockerRules.indexOf("DOCKER-ADD-REMOTE-URL") !== -1, "detects DOCKER-ADD-REMOTE-URL");
+  assert(dockerRules.indexOf("DOCKER-PIPE-TO-SHELL") !== -1, "detects DOCKER-PIPE-TO-SHELL");
+  assert(dockerRules.indexOf("DOCKER-CHMOD-777") !== -1, "detects DOCKER-CHMOD-777");
+  assert(dockerRules.indexOf("DOCKER-ROOT-USER") !== -1, "detects DOCKER-ROOT-USER");
+
+  var strictDockerRules = strictAudit.checks.dockerfile.findings.map(function (f) { return f.rule_id; });
+  assert(strictDockerRules.indexOf("DOCKER-HARDCODED-SECRET") !== -1, "detects DOCKER-HARDCODED-SECRET");
+
+  var ignDocker = Engine.runDockerfileAudit("FROM python:latest # devpulse-ignore: DOCKER-UNPINNED-IMAGE\nUSER 10001\n", true);
+  assertEqual(ignDocker.findingsCount, 0, "devpulse-ignore suppresses Dockerfile rule");
+
+  var sarif = JSON.parse(Engine.renderPrGateSarif(failAudit));
+  assertEqual(sarif.version, "2.1.0", "SARIF version 2.1.0");
+  assertEqual(sarif.runs[0].tool.driver.version, "0.2.0", "SARIF tool version 0.2.0");
+  var sarifRuleIds = sarif.runs[0].results.map(function (r) { return r.ruleId; });
+  assert(sarifRuleIds.indexOf("DOCKER-UNPINNED-IMAGE") !== -1, "SARIF includes DOCKER-UNPINNED-IMAGE");
+  assert(sarifRuleIds.indexOf("DOCKER-PIPE-TO-SHELL") !== -1, "SARIF includes DOCKER-PIPE-TO-SHELL");
+  assert(Engine.APIFY_ACTORS.length >= 7, "includes Container OSV and CISA KEV featured MCP actors");
+
+  print("ALL_PR_GATE_JS_TESTS_PASSED=6");
 })();
