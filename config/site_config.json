@@ -59,7 +59,7 @@
       "id": "devpulse-all-access-bundle",
       "badge": "LIVE #9 · $99 Solo / $149 Agency",
       "title": "DevPulse All-Access Bundle (Save 60%+)",
-      "description": "Complete source code for OpsGuard, MCP Starter Kit, AI GEO Agency Kit & DevSecOps Evidence Pack + Unified Audit CLI & All-18 Live Apify MCP Enterprise Bridge.",
+      "description": "Complete source code for OpsGuard, MCP Starter Kit, AI GEO Agency Kit & DevSecOps Evidence Pack + Unified Audit CLI & All-23 Live Apify MCP Enterprise Bridge.",
       "url": "https://havsoul.gumroad.com/l/devpulse-all-access-bundle",
       "cta_label": "Get All-Access ($99/$149) →",
       "rel": "sponsored noopener noreferrer"
@@ -208,6 +208,22 @@
       "price": "$19 Personal / $49 Team",
       "status": "LIVE",
       "url": "https://havsoul.gumroad.com/l/ai-geo-schema-inspector-pro"
+    },
+    {
+      "id": "us-regulatory-sec-federal-register-pack",
+      "num": 14,
+      "name": "US Regulatory Intelligence Kit (SEC EDGAR, Federal Register & OFAC KYB)",
+      "price": "$49 Solo / $99 Team",
+      "status": "LIVE",
+      "url": "https://havsoul.gumroad.com/l/us-regulatory-sec-federal-register-pack"
+    },
+    {
+      "id": "eu-xrechnung-japan-einvoice-compliance-pack",
+      "num": 16,
+      "name": "2025-2026 EU XRechnung EN 16931 & Japan Qualified Invoice Kit",
+      "price": "$39 Solo / $79 Team",
+      "status": "LIVE",
+      "url": "https://havsoul.gumroad.com/l/eu-xrechnung-japan-einvoice-compliance-pack"
     }
   ],
   "action_inputs": [
@@ -301,7 +317,7 @@
     {
       "name": "15. DevPulse MCP Client Sandbox",
       "url": "https://allengoldon.github.io/mcp-client-sandbox-tester/",
-      "summary": "Interactive MCP JSON-RPC 2.0 request builder, Streamable HTTP curl & IDE config exporter across 18 live Apify MCPs & 23 uvx repos."
+      "summary": "Interactive MCP JSON-RPC 2.0 request builder, Streamable HTTP curl & IDE config exporter across 23 live Apify MCPs & 24 uvx repos."
     }
   ]
 }

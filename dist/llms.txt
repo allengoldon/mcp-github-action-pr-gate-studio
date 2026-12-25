@@ -9,7 +9,7 @@
 - [24/7 Post-Merge Apify Actors & Hosted MCP Bridge for CI/CD](https://allengoldon.github.io/mcp-github-action-pr-gate-studio/tools/action-inputs-mcp-bridge/): Pair pre-merge PR gating with continuous live Apify Cloud Actors (website-tech-stack-headers-mcp, github-repo-adoption-health-mcp, api-changelog-breaking-monitor) and generate IDE/CI MCP JSON configs.
 - [Action Spec & Inputs](https://allengoldon.github.io/mcp-github-action-pr-gate-studio/about/): Complete reference for allengoldon/devpulse-ai-ready-pr-gate@v1 inputs and outputs.
 - [Zero-Upload Privacy & CSP](https://allengoldon.github.io/mcp-github-action-pr-gate-studio/privacy/): Strict default-src 'none'; connect-src 'none' guarantee.
-- [11 Live Gumroad Kits & 16 Sites](https://allengoldon.github.io/mcp-github-action-pr-gate-studio/contact/): All 11 live Gumroad products and 15 sister zero-upload suites.
+- [13 Live Gumroad Kits & 16 Sites](https://allengoldon.github.io/mcp-github-action-pr-gate-studio/contact/): All 13 live Gumroad products and 15 sister zero-upload suites.
 
 ## Featured Live Apify Actors for Post-Merge Monitoring
 - [Website Tech Stack, Security Headers (A+-F) & AI Readiness MCP](https://apify.com/devpulse_labs/website-tech-stack-headers-mcp): Hosted MCP `https://mcp.apify.com/?actors=devpulse_labs/website-tech-stack-headers-mcp` | `uvx --from git+https://github.com/allengoldon/website-tech-stack-headers-mcp website-tech-stack-headers-mcp --mcp`
@@ -18,7 +18,7 @@
 - [AI Site Readiness (llms.txt) & SEO Auditor MCP](https://apify.com/devpulse_labs/ai-site-seo-llms-audit-mcp): Hosted MCP `https://mcp.apify.com/?actors=devpulse_labs/ai-site-seo-llms-audit-mcp` | `uvx --from git+https://github.com/allengoldon/ai-site-seo-llms-audit-mcp ai-site-seo-llms-audit-mcp --mcp`
 - [Domain TLS/SSL, DoH DNS & Security Headers Radar MCP](https://apify.com/devpulse_labs/domain-tls-dns-security-mcp): Hosted MCP `https://mcp.apify.com/?actors=devpulse_labs/domain-tls-dns-security-mcp` | `uvx --from git+https://github.com/allengoldon/domain-tls-dns-security-mcp domain-tls-dns-security-mcp --mcp`
 
-## 11 Live Gumroad Products & Reusable GitHub Action
+## 13 Live Gumroad Products & Reusable GitHub Action
 - [DevPulse AI-Ready PR Gate (GitHub Action)](https://github.com/allengoldon/devpulse-ai-ready-pr-gate)
 - #9 [DevPulse B2B Ops, GEO, DevSecOps & MCP All-Access Bundle](https://havsoul.gumroad.com/l/devpulse-all-access-bundle) ($99 Solo / $149 Agency · LIVE)
 - #17 [DevPulse Guardian Pro](https://havsoul.gumroad.com/l/devpulse-mcp-openapi-guardian-pro) ($29 Solo / $59 Team · LIVE)
@@ -31,6 +31,8 @@
 - #5 [AI Search GEO/SEO Agency Delivery Kit](https://havsoul.gumroad.com/l/ai-geo-audit-agency-kit) ($29 Solo / $59 Agency · LIVE)
 - #6 [DevSecOps & Vendor KYB Evidence Pack](https://havsoul.gumroad.com/l/devsecops-evidence-pack) ($29 Solo / $59 Team · LIVE)
 - #7 [AI Search (llms.txt) & Schema.org Live Page Auditor Pro](https://havsoul.gumroad.com/l/ai-geo-schema-inspector-pro) ($19 Personal / $49 Team · LIVE)
+- #14 [US Regulatory Intelligence Kit (SEC EDGAR, Federal Register & OFAC KYB)](https://havsoul.gumroad.com/l/us-regulatory-sec-federal-register-pack) ($49 Solo / $99 Team · LIVE)
+- #16 [2025-2026 EU XRechnung EN 16931 & Japan Qualified Invoice Kit](https://havsoul.gumroad.com/l/eu-xrechnung-japan-einvoice-compliance-pack) ($39 Solo / $79 Team · LIVE)
 
 ## 15 Sister Zero-Upload Web Suites (16 Live Sites Total)
 - [1. DevPulse Tools](https://allengoldon.github.io/devpulse-tools/): E-commerce margin/VAT (EN/JA/DE), CSV/TSV/JSON/Markdown converter, local CSV auditor, Cron/Regex lab & LLM cost calculator.
@@ -47,4 +49,4 @@
 - [12. DevPulse SaaS SLA & Status Studio](https://allengoldon.github.io/saas-sla-statuspage-studio/): 99.0%-99.999% SLA error-budget calculator, MTTR/MTBF postmortem builder & Statuspage/Slack/PagerDuty webhook validator.
 - [13. DevPulse LLM FinOps Studio](https://allengoldon.github.io/llm-pricing-finops-calculator/): 14-model LLM pricing comparator, Prompt Caching & Batch 50% ROI simulator, and 10K-10M RAG TCO CFO brief exporter.
 - [14. DevPulse E-Invoice Studio](https://allengoldon.github.io/eu-de-jp-einvoice-validator-studio/): EN/DE/JA XRechnung 3.0 & Peppol BIS 3.0 EN 16931 auditor, Leitweg-ID & USt-IdNr DE+9 validator, and JP T+13 auditor.
-- [15. DevPulse MCP Client Sandbox](https://allengoldon.github.io/mcp-client-sandbox-tester/): Interactive MCP JSON-RPC 2.0 request builder, Streamable HTTP curl & IDE config exporter across 18 live Apify MCPs & 23 uvx repos.
+- [15. DevPulse MCP Client Sandbox](https://allengoldon.github.io/mcp-client-sandbox-tester/): Interactive MCP JSON-RPC 2.0 request builder, Streamable HTTP curl & IDE config exporter across 23 live Apify MCPs & 24 uvx repos.
